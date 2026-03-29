@@ -1,5 +1,6 @@
 import { assignedMessageFromAo, checkpointToAns104Payload } from "./envelopes.js";
 
+/** Build a publishable checkpoint payload by pairing a checkpoint record with its stored snapshot. */
 export async function createCheckpointPublishPayload(store, checkpoint) {
   if (!checkpoint) {
     throw new Error("checkpoint is required");
@@ -13,6 +14,7 @@ export async function createCheckpointPublishPayload(store, checkpoint) {
   return checkpointToAns104Payload({ checkpoint, snapshot });
 }
 
+/** Restore local checkpoint and snapshot state from a bundle payload. */
 export async function restoreCheckpointPayload(store, payload) {
   const item = payload?.bundle?.items?.[0];
   if (!item) {
@@ -70,6 +72,7 @@ export async function restoreCheckpointPayload(store, payload) {
   return { checkpoint, snapshot };
 }
 
+/** Fetch a checkpoint payload from an HTTP endpoint. */
 export async function fetchCheckpointPayload(url, fetchImpl = fetch) {
   const response = await fetchImpl(url);
   if (!response.ok) {
@@ -78,6 +81,7 @@ export async function fetchCheckpointPayload(url, fetchImpl = fetch) {
   return response.json();
 }
 
+/** Fetch and normalize remote assigned-message tail items from an HTTP endpoint. */
 export async function fetchTailAssignments(url, fetchImpl = fetch) {
   const response = await fetchImpl(url);
   if (!response.ok) {
@@ -88,6 +92,7 @@ export async function fetchTailAssignments(url, fetchImpl = fetch) {
   return items.map((item) => assignedMessageFromAo(item));
 }
 
+/** Restore a checkpoint first, then ingest only tail messages newer than its cursor. */
 export async function restoreCheckpointAndTail({
   store,
   checkpointPayload,

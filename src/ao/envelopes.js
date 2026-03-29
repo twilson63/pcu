@@ -1,3 +1,4 @@
+/** Build the common AO tag prefix used by prototype envelopes. */
 function baseTags(type) {
   return [
     { name: "Data-Protocol", value: "ao" },
@@ -6,6 +7,7 @@ function baseTags(type) {
   ];
 }
 
+/** Convert an AO tag array into a simple lookup object. */
 function tagsToObject(tags = []) {
   const result = {};
   for (const tag of tags) {
@@ -14,6 +16,7 @@ function tagsToObject(tags = []) {
   return result;
 }
 
+/** Create a prototype AO message envelope. */
 export function createAoMessageEnvelope({ processId, messageId, assignmentId, data = {}, tags = [] }) {
   return {
     id: messageId,
@@ -24,6 +27,7 @@ export function createAoMessageEnvelope({ processId, messageId, assignmentId, da
   };
 }
 
+/** Create a prototype AO assignment envelope with ordering metadata. */
 export function createAoAssignmentEnvelope({ processId, assignmentId, messageId, epoch, nonce, timestamp = Date.now(), tags = [] }) {
   return {
     id: assignmentId,
@@ -39,6 +43,7 @@ export function createAoAssignmentEnvelope({ processId, assignmentId, messageId,
   };
 }
 
+/** Normalize AO message + assignment envelopes into the harness inbox record shape. */
 export function assignedMessageFromAo({ message, assignment }) {
   const messageTags = tagsToObject(message?.tags);
   const assignmentTags = tagsToObject(assignment?.tags);
@@ -70,6 +75,7 @@ export function assignedMessageFromAo({ message, assignment }) {
   };
 }
 
+/** Convert a persisted outbox item into an AO message envelope. */
 export function outboxItemToAoMessage(item) {
   const dataItem = item.dataItem ?? {};
   return createAoMessageEnvelope({
@@ -81,6 +87,7 @@ export function outboxItemToAoMessage(item) {
   });
 }
 
+/** Wrap a message publish in the small AO-shaped HTTP payload used by this prototype. */
 export function outboxItemToAoPublishPayload(item) {
   return {
     type: "ao-message",
@@ -93,6 +100,7 @@ export function outboxItemToAoPublishPayload(item) {
   };
 }
 
+/** Build an ANS-104-style checkpoint bundle payload from checkpoint metadata and snapshot bytes. */
 export function checkpointToAns104Payload({ checkpoint, snapshot }) {
   if (!checkpoint || !snapshot) {
     throw new Error("checkpoint and snapshot are required");

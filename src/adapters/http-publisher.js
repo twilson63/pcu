@@ -1,7 +1,9 @@
 import { outboxItemToAoPublishPayload } from "../ao/envelopes.js";
 
+/** Create a generic HTTP publisher for AO-shaped outbox payloads. */
 export function createHttpPublisher({ url, fetchImpl = fetch, headers = {} }) {
   return {
+    /** POST one outbox item after converting it to the AO publish payload shape. */
     async publish(item) {
       const payload = outboxItemToAoPublishPayload(item);
       const response = await fetchImpl(url, {

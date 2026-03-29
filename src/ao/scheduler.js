@@ -1,7 +1,9 @@
 import { createAoAssignmentEnvelope } from "./envelopes.js";
 
+/** Create a scheduler client that submits messages and returns normalized assignment metadata. */
 export function createSchedulerClient({ url, fetchImpl = fetch, headers = {} }) {
   return {
+    /** Submit one AO message to the scheduler endpoint. */
     async submitMessage(message) {
       const response = await fetchImpl(url, {
         method: "POST",
